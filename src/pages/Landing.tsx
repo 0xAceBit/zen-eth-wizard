@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MARKETS } from '../data/markets';
+import { MARKETS_DEPLOYED } from '../config/contract';
+import { useOnchainMarkets } from '../lib/markets';
 import MarketCard from '../components/MarketCard';
 import FaucetButton from '../components/FaucetButton';
 import { useWallet } from '../contexts/WalletContext';
@@ -14,7 +16,13 @@ import { LITVM_NETWORK } from '../config/network';
 
 export default function Landing() {
   const { connect, address, switchToLitVM, isOnLitVM } = useWallet();
-  const trending = MARKETS.slice(0, 3);
+  const { markets: onchainMarkets, loading: marketsLoading } = useOnchainMarkets();
+  // Once the contract is live, show real onchain markets (largest pools first). Demo markets are only a preview before that.
+  const trending = MARKETS_DEPLOYED
+    ? [...onchainMarkets]
+        .sort((a, b) => (b.totalUpStake + b.totalDownStake) - (a.totalUpStake + a.totalDownStake) || b.onchainId - a.onchainId)
+        .slice(0, 3)
+    : MARKETS.slice(0, 3);
 
   const socials: { name: string; url: string }[] = [
     { name: 'X', url: 'https://x.com/LitAsset' },
@@ -255,6 +263,12 @@ export default function Landing() {
           </Link>
         }
       >
+        {MARKETS_DEPLOYED && !marketsLoading && trending.length === 0 && (
+          <div className="card p-8 text-center">
+            <p className="text-textSecondary mb-4">No live markets yet. Be the first to create one.</p>
+            <Link to="/create" className="btn-primary inline-flex items-center gap-1">Create market</Link>
+          </div>
+        )}
         <div className="grid md:grid-cols-3 gap-6">
           {trending.map((m) => (
             <div key={m.id} className="relative group">
