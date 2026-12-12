@@ -10,7 +10,8 @@ export const LITVM_NETWORK = {
     symbol: 'zkLTC',
     decimals: 18,
   },
-  rpcUrls: ['https://liteforge.rpc.caldera.xyz/http'],
+  // First entry is also used for app reads. The Caldera endpoint rate-limits and sends no CORS headers to browsers.
+  rpcUrls: ['https://rpc.testnet.liteforge.zeeve.net', 'https://liteforge.rpc.caldera.xyz/http'],
   blockExplorerUrls: ['https://liteforge.explorer.caldera.xyz'],
 } as const;
 
