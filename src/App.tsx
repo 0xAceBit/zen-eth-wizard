@@ -1,6 +1,10 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Toaster, { showToast } from './components/Toaster';
+import WalletPicker from './components/WalletPicker';
+import SiteFooter from './components/SiteFooter';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 import Landing from './pages/Landing';
 import Markets from './pages/Markets';
 import MarketDetail from './pages/MarketDetail';
@@ -13,6 +17,7 @@ import CreateEvent from './pages/CreateEvent';
 export { showToast };
 
 export default function App() {
+  const { pathname } = useLocation();
   return (
     <div className="min-h-screen bg-mesh text-white">
       <Header />
@@ -26,8 +31,12 @@ export default function App() {
           <Route path="/events/:id" element={<EventDetail />} />
           <Route path="/create-event" element={<CreateEvent />} />
           <Route path="/portfolio" element={<Portfolio />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
         </Routes>
       </main>
+      {pathname !== '/' && <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><SiteFooter /></div>}
+      <WalletPicker />
       <Toaster />
     </div>
   );

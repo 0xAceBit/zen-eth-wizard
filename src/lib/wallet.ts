@@ -13,9 +13,77 @@ declare global {
   }
 }
 
+// ---- Wallet discovery -------------------------------------------------------------------
+// Mobile wallet in-app browsers (MetaMask, Coinbase, Trust, Rabby...) inject `window.ethereum`, sometimes
+// a moment after the page loads. Some wallets also announce themselves with EIP-6963. Support both.
+type AnnouncedProvider = { info: { name?: string; rdns?: string }; provider: Eip1193Provider };
+const announced: AnnouncedProvider[] = [];
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('eip6963:announceProvider', (event: Event) => {
+    const detail = (event as CustomEvent<AnnouncedProvider>).detail;
+    if (detail?.provider && !announced.some((a) => a.provider === detail.provider)) announced.push(detail);
+  });
+  window.dispatchEvent(new Event('eip6963:requestProvider'));
+}
+
+export class NoWalletError extends Error {
+  constructor() {
+    super('No EVM wallet detected.');
+    this.name = 'NoWalletError';
+  }
+}
+
 export function getInjected(): Eip1193Provider | null {
   if (typeof window === 'undefined') return null;
-  return window.ethereum ?? null;
+  const eth = window.ethereum as (Eip1193Provider & { providers?: Eip1193Provider[]; isMetaMask?: boolean }) | undefined;
+  if (eth?.providers?.length) {
+    return eth.providers.find((p: any) => p.isMetaMask) ?? eth.providers[0];
+  }
+  if (eth) return eth;
+  const metaMask = announced.find((a) => a.info?.rdns === 'io.metamask');
+  return (metaMask ?? announced[0])?.provider ?? null;
+}
+
+/** Resolves with the injected wallet, waiting briefly for in-app browsers that inject late. */
+export function waitForInjected(timeoutMs = 3000): Promise<Eip1193Provider | null> {
+  const now = getInjected();
+  if (now || typeof window === 'undefined') return Promise.resolve(now);
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      window.removeEventListener('ethereum#initialized', check);
+      window.removeEventListener('eip6963:announceProvider', check);
+      clearInterval(timer);
+      clearTimeout(timeout);
+      resolve(getInjected());
+    };
+    const check = () => { if (getInjected()) finish(); };
+    window.addEventListener('ethereum#initialized', check);
+    window.addEventListener('eip6963:announceProvider', check);
+    window.dispatchEvent(new Event('eip6963:requestProvider'));
+    const timer = setInterval(check, 150);
+    const timeout = setTimeout(finish, timeoutMs);
+  });
+}
+
+export function isMobileBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+}
+
+/** Links that reopen this exact page inside a wallet app's built-in browser (where the wallet is injected). */
+export function walletDeepLinks(): { name: string; href: string }[] {
+  if (typeof window === 'undefined') return [];
+  const url = window.location.href;
+  const noScheme = url.replace(/^https?:\/\//, '');
+  return [
+    { name: 'MetaMask', href: `https://metamask.app.link/dapp/${noScheme}` },
+    { name: 'Coinbase Wallet', href: `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(url)}` },
+    { name: 'Trust Wallet', href: `https://link.trustwallet.com/open_url?coin_id=60&url=${encodeURIComponent(url)}` },
+  ];
 }
 
 export function getProvider(): BrowserProvider | null {
@@ -25,8 +93,8 @@ export function getProvider(): BrowserProvider | null {
 }
 
 export async function requestAccounts(): Promise<string[]> {
-  const eth = getInjected();
-  if (!eth) throw new Error('No EVM wallet detected. Install MetaMask, Rabby, Coinbase Wallet or Rainbow.');
+  const eth = await waitForInjected();
+  if (!eth) throw new NoWalletError();
   const accounts: string[] = await eth.request({ method: 'eth_requestAccounts' });
   return accounts;
 }
@@ -59,8 +127,8 @@ export async function syncLitVMNetworkConfig(force = false): Promise<void> {
 
 /** Adds LitVM with the current RPC and explorer if missing, updates it if outdated, then switches to it. */
 export async function ensureLitVMNetwork(): Promise<void> {
-  const eth = getInjected();
-  if (!eth) throw new Error('No EVM wallet detected.');
+  const eth = await waitForInjected();
+  if (!eth) throw new NoWalletError();
   await syncLitVMNetworkConfig(true);
   try {
     await eth.request({
@@ -135,6 +203,7 @@ export function friendlyError(e: any, fallback = 'Transaction failed'): string {
   if (name && REVERT_MESSAGES[name]) return REVERT_MESSAGES[name];
   const raw: string = e?.info?.error?.message || e?.error?.message || e?.shortMessage || e?.reason || e?.message || '';
   const code = e?.error?.code ?? e?.info?.error?.code ?? e?.code;
+  if (code === -32002) return 'A request is already open in your wallet. Open your wallet app and approve or reject it.';
   if (code === 4100 || /not been authorized|unauthorized/i.test(raw)) return NOT_AUTHORIZED_HELP;
   if (/coalesce|failed to fetch|network error|429|rate.?limit|timeout|could not detect network/i.test(raw)) return RPC_HELP;
   if (/insufficient funds|exceeds balance/i.test(raw)) return 'Not enough zkLTC for this amount plus gas. Use the faucet to get more.';
@@ -147,7 +216,7 @@ export function friendlyError(e: any, fallback = 'Transaction failed'): string {
  */
 export async function getAuthorizedSigner() {
   const provider = getProvider();
-  if (!provider) throw new Error('No EVM wallet detected.');
+  if (!provider) throw new NoWalletError();
   const accounts = await requestAccounts();
   if (!accounts[0]) throw new Error('No account approved in your wallet.');
   return provider.getSigner(accounts[0]);

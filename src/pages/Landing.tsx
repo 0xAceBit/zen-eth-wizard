@@ -482,9 +482,9 @@ export default function Landing() {
         <div className="border-t border-borderSubtle py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-textSecondary font-mono">
           <span>© {new Date().getFullYear()} Novyn. Securely settled on LitVM Testnet.</span>
           <span className="flex items-center gap-3">
-            <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
+            <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
             <span>·</span>
-            <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
+            <Link to="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
           </span>
         </div>
       </footer>
@@ -695,7 +695,7 @@ function HeroMock() {
       </div>
 
       {/* ==================== 1. Floating AI Sentiment Card (Left) ==================== */}
-      <motion.div className="absolute -left-8 top-[140px] w-[180px] p-3.5 glass-panel z-20">
+      <motion.div className="hidden sm:block absolute -left-8 top-[140px] w-[180px] p-3.5 glass-panel z-20">
         <div className="flex items-center gap-2 mb-2">
           <Brain size={14} className="text-secondary" />
           <span className="text-[10px] font-bold text-white font-mono">AI Sentiment</span>
@@ -710,7 +710,7 @@ function HeroMock() {
       </motion.div>
 
       {/* ==================== 2. Floating Potential Reward Card (Right Bottom) ==================== */}
-      <motion.div className="absolute -right-6 bottom-[40px] w-[210px] p-4 panel-accent border-primary/20 z-20">
+      <motion.div className="hidden sm:block absolute -right-6 bottom-[40px] w-[210px] p-4 panel-accent border-primary/20 z-20">
         <div className="flex items-center gap-2 mb-2">
           <Trophy size={14} className="text-accent" />
           <span className="text-[10px] font-bold text-white font-mono">Forecast Yield</span>

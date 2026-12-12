@@ -1,7 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
 import { formatEther } from 'ethers';
-import { ensureLitVMNetwork, getInjected, getProvider, getReadProvider, requestAccounts, syncLitVMNetworkConfig } from '../lib/wallet';
+import {
+  NoWalletError, ensureLitVMNetwork, friendlyError, getInjected, getProvider, getReadProvider,
+  requestAccounts, syncLitVMNetworkConfig, waitForInjected,
+} from '../lib/wallet';
 import { LITVM_CHAIN_ID } from '../config/network';
+import { showToast } from '../components/Toaster';
 
 type WalletState = {
   address: string | null;
@@ -9,6 +13,8 @@ type WalletState = {
   balance: string; // in zkLTC, human-readable
   isOnLitVM: boolean;
   connecting: boolean;
+  walletPickerOpen: boolean;
+  closeWalletPicker: () => void;
   connect: () => Promise<void>;
   disconnect: () => void;
   switchToLitVM: () => Promise<void>;
@@ -22,6 +28,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [chainId, setChainId] = useState<number | null>(null);
   const [balance, setBalance] = useState<string>('0');
   const [connecting, setConnecting] = useState(false);
+  const [walletPickerOpen, setWalletPickerOpen] = useState(false);
+  const [walletReady, setWalletReady] = useState(() => !!getInjected());
 
   const isOnLitVM = chainId === LITVM_CHAIN_ID;
 
@@ -49,16 +57,29 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     try {
       const accts = await requestAccounts();
       setAddress(accts[0] ?? null);
-      await ensureLitVMNetwork();
+      setWalletReady(true);
+      try {
+        await ensureLitVMNetwork();
+      } catch (e: any) {
+        showToast(friendlyError(e, 'Could not switch to LitVM. Switch the network in your wallet.'), 'error');
+      }
       await refreshChain();
+    } catch (e: any) {
+      if (e instanceof NoWalletError) setWalletPickerOpen(true);
+      else showToast(friendlyError(e, 'Could not connect your wallet'), 'error');
     } finally {
       setConnecting(false);
     }
   }, [refreshChain]);
 
   const switchToLitVM = useCallback(async () => {
-    await ensureLitVMNetwork();
-    await refreshChain();
+    try {
+      await ensureLitVMNetwork();
+      await refreshChain();
+    } catch (e: any) {
+      if (e instanceof NoWalletError) setWalletPickerOpen(true);
+      else showToast(friendlyError(e, 'Could not switch to LitVM'), 'error');
+    }
   }, [refreshChain]);
 
   const disconnect = useCallback(() => {
@@ -66,20 +87,24 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     setBalance('0');
   }, []);
 
-  // Restore previously connected account silently
+  // Wallet app browsers can inject the wallet after the page loads, so wait for it, then restore the account.
   useEffect(() => {
-    const eth = getInjected();
-    if (!eth) return;
-    eth.request({ method: 'eth_accounts' })
-      .then((accs: string[]) => { if (accs?.[0]) setAddress(accs[0]); })
-      .catch(() => {});
-    refreshChain();
+    let cancelled = false;
+    waitForInjected().then((eth) => {
+      if (cancelled || !eth) return;
+      setWalletReady(true);
+      eth.request({ method: 'eth_accounts' })
+        .then((accs: string[]) => { if (!cancelled && accs?.[0]) setAddress(accs[0]); })
+        .catch(() => {});
+      void refreshChain();
+    });
+    return () => { cancelled = true; };
   }, [refreshChain]);
 
   // Event listeners
   useEffect(() => {
     const eth = getInjected();
-    if (!eth?.on) return;
+    if (!walletReady || !eth?.on) return;
     const onAccounts = (accs: string[]) => setAddress(accs[0] ?? null);
     const onChain = (cid: string) => setChainId(parseInt(cid, 16));
     eth.on('accountsChanged', onAccounts);
@@ -88,7 +113,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       eth.removeListener?.('accountsChanged', onAccounts);
       eth.removeListener?.('chainChanged', onChain);
     };
-  }, []);
+  }, [walletReady]);
 
   useEffect(() => { refreshBalance(); }, [address, chainId, refreshBalance]);
 
@@ -97,10 +122,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     if (address && chainId === LITVM_CHAIN_ID) { void syncLitVMNetworkConfig(); }
   }, [address, chainId]);
 
+  const closeWalletPicker = useCallback(() => setWalletPickerOpen(false), []);
+
   const value = useMemo<WalletState>(() => ({
-    address, chainId, balance, isOnLitVM, connecting,
+    address, chainId, balance, isOnLitVM, connecting, walletPickerOpen, closeWalletPicker,
     connect, disconnect, switchToLitVM, refreshBalance,
-  }), [address, chainId, balance, isOnLitVM, connecting, connect, disconnect, switchToLitVM, refreshBalance]);
+  }), [address, chainId, balance, isOnLitVM, connecting, walletPickerOpen, closeWalletPicker, connect, disconnect, switchToLitVM, refreshBalance]);
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }

@@ -4,29 +4,18 @@ import { useWallet } from '../contexts/WalletContext';
 import { showToast } from './Toaster';
 
 export default function FaucetButton({ compact = false }: { compact?: boolean }) {
-  const { address, connect, isOnLitVM, switchToLitVM } = useWallet();
+  const { address } = useWallet();
 
-  const handle = async () => {
-    try {
-      let addr = address;
-      if (!addr) {
-        await connect();
-        addr = (window as any).ethereum && (await (window as any).ethereum.request({ method: 'eth_accounts' }))?.[0];
-      }
-      if (!isOnLitVM) {
-        try { await switchToLitVM(); } catch {}
-      }
-      if (addr) {
-        try {
-          await navigator.clipboard.writeText(addr);
-          showToast(`Address copied — paste into the faucet to receive zkLTC`, 'success');
-        } catch {
-          showToast(`Open the faucet and paste your address`, 'info');
-        }
-      }
-      window.open(LITVM_FAUCET_URL, '_blank', 'noopener,noreferrer');
-    } catch (e: any) {
-      showToast(e?.message ?? 'Faucet error', 'error');
+  const handle = () => {
+    // Copy the address first (needs the tap), then open the faucet in the same tap so mobile browsers allow it.
+    const copy = address ? navigator.clipboard?.writeText(address) : undefined;
+    window.open(LITVM_FAUCET_URL, '_blank', 'noopener,noreferrer');
+    if (!address) {
+      showToast('Open the faucet and paste your wallet address', 'info');
+    } else if (copy) {
+      copy
+        .then(() => showToast('Address copied. Paste it into the faucet to receive zkLTC', 'success'))
+        .catch(() => showToast('Open the faucet and paste your address', 'info'));
     }
   };
 
