@@ -9,7 +9,7 @@ import type { Market } from '../data/markets';
 import { MARKETS_ADDRESS, SIDE_DOWN, SIDE_UP } from '../config/contract';
 import { outcomeLabel, readContract, useOnchainMarket, writeContract } from '../lib/markets';
 import { useWallet } from '../contexts/WalletContext';
-import { friendlyError, getProvider, getReadProvider } from '../lib/wallet';
+import { friendlyError, getAuthorizedSigner, getProvider, getReadProvider } from '../lib/wallet';
 import { ESCROW_ADDRESS, ESCROW_IS_PLACEHOLDER } from '../config/markets';
 import { txUrl, addressUrl } from '../config/network';
 import FaucetButton from '../components/FaucetButton';
@@ -108,7 +108,7 @@ export default function MarketDetail() {
 
     setSubmitting(true);
     try {
-      const signer = await provider.getSigner();
+      const signer = await getAuthorizedSigner();
       const tx = await signer.sendTransaction({
         to: ESCROW_ADDRESS,
         value: parseEther(amount),

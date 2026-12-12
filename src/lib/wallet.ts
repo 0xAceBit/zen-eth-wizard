@@ -86,6 +86,9 @@ const REVERT_MESSAGES: Record<string, string> = {
   EnforcedPause: 'The contract is paused right now.',
 };
 
+const NOT_AUTHORIZED_HELP =
+  'Your wallet has not approved this site yet. Unlock your wallet, click Connect Wallet and approve the connection, then try again.';
+
 const RPC_HELP =
   'Your wallet could not reach the LitVM network. In your wallet, edit the LitVM network and set its RPC URL to ' +
   `${LITVM_NETWORK.rpcUrls[0]}, then try again.`;
@@ -95,7 +98,21 @@ export function friendlyError(e: any, fallback = 'Transaction failed'): string {
   const name: string | undefined = e?.revert?.name;
   if (name && REVERT_MESSAGES[name]) return REVERT_MESSAGES[name];
   const raw: string = e?.info?.error?.message || e?.error?.message || e?.shortMessage || e?.reason || e?.message || '';
+  const code = e?.error?.code ?? e?.info?.error?.code ?? e?.code;
+  if (code === 4100 || /not been authorized|unauthorized/i.test(raw)) return NOT_AUTHORIZED_HELP;
   if (/coalesce|failed to fetch|network error|429|rate.?limit|timeout|could not detect network/i.test(raw)) return RPC_HELP;
   if (/insufficient funds|exceeds balance/i.test(raw)) return 'Not enough zkLTC for this amount plus gas. Use the faucet to get more.';
   return raw || fallback;
+}
+
+/**
+ * Re-asks the wallet to authorize this site and returns a signer for the approved account.
+ * Fixes "requested account and/or method has not been authorized" after a wallet lock or site disconnect.
+ */
+export async function getAuthorizedSigner() {
+  const provider = getProvider();
+  if (!provider) throw new Error('No EVM wallet detected.');
+  const accounts = await requestAccounts();
+  if (!accounts[0]) throw new Error('No account approved in your wallet.');
+  return provider.getSigner(accounts[0]);
 }

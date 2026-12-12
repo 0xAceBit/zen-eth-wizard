@@ -2,7 +2,7 @@ import { Contract, decodeBytes32String, encodeBytes32String, formatEther } from 
 import { useCallback, useEffect, useState } from 'react';
 import { MARKETS_ABI, MARKETS_ADDRESS, MARKETS_DEPLOYED, OUTCOME_VOID, PRICE_DECIMALS, SIDE_UP } from '../config/contract';
 import type { Asset, Market } from '../data/markets';
-import { getProvider, getReadProvider } from './wallet';
+import { getAuthorizedSigner, getReadProvider } from './wallet';
 
 // No price oracle exists onchain; the app shows these reference prices next to onchain markets.
 export const REFERENCE_PRICES: Record<Asset, number> = { BTC: 109840, ETH: 4120, SOL: 284, LTC: 118.4 };
@@ -15,9 +15,7 @@ export function readContract(): Contract {
 }
 
 export async function writeContract(): Promise<Contract> {
-  const provider = getProvider();
-  if (!provider) throw new Error('No wallet provider');
-  const signer = await provider.getSigner();
+  const signer = await getAuthorizedSigner();
   return new Contract(MARKETS_ADDRESS, MARKETS_ABI, signer);
 }
 
