@@ -1,11 +1,11 @@
-<svg width="240" height="240" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="48 15 960 960" width="512" height="512" role="img" aria-label="Novyn">
   <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#00FF8A" />
-      <stop offset="100%" stop-color="#00C076" />
+    <linearGradient id="novyn-grad" gradientUnits="userSpaceOnUse" x1="225" y1="929" x2="798" y2="143">
+      <stop offset="0" stop-color="#93B4FF" />
+      <stop offset="0.5" stop-color="#6FC9CF" />
+      <stop offset="1" stop-color="#4ADE9A" />
     </linearGradient>
   </defs>
-  <rect width="240" height="240" rx="48" fill="#091016" />
-  <path d="M68 58L128 182L176 58" fill="none" stroke="url(#grad)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M105 58H68V182" fill="none" stroke="#0AE18D" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M225 880V320C225 230 270 176 322 176C365 176 395 205 412 248L625 780C645 828 675 846 702 846C750 846 798 800 798 710V143" fill="none" stroke="url(#novyn-grad)" stroke-width="98" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="798" cy="143" r="78" fill="#4ADE9A" stroke="#E6FBF0" stroke-opacity="0.7" stroke-width="5" />
 </svg>

@@ -52,8 +52,8 @@ export default function Landing() {
             >
               <img
                 src="/title-image.svg"
-                alt="Novyn page title image"
-                className="w-16 h-16 mb-6 rounded-3xl border border-white/10 bg-[#091016] p-2"
+                alt="Novyn"
+                className="w-16 h-16 mb-6"
               />
               <div className="chip mb-6">
                 <Activity size={13} className="text-primary" />
@@ -392,9 +392,7 @@ export default function Landing() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-12">
             <div className="flex flex-col text-left">
               <div className="flex items-center gap-2.5 mb-4">
-                <div className="w-8 h-8 rounded-control bg-surfaceElevated border border-border flex items-center justify-center">
-                  <span className="text-primary font-black text-sm">N</span>
-                </div>
+                <img src="/logo.svg" alt="Novyn" className="w-8 h-8" />
 
                 <div>
                   <span className="font-bold text-base tracking-tight text-white">

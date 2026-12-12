@@ -15,9 +15,7 @@ export default function Header() {
     <header className="sticky top-0 z-40 bg-background/95 border-b border-borderSubtle">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-control bg-surfaceElevated border border-border flex items-center justify-center">
-            <span className="text-primary font-black text-sm">N</span>
-          </div>
+          <img src="/logo.svg" alt="Novyn" className="w-9 h-9" />
           <div className="leading-tight">
             <div className="font-bold tracking-tight">Novyn</div>
             <div className="text-[10px] text-textSecondary font-mono">on LitVM</div>
