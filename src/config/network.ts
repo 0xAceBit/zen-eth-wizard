@@ -15,7 +15,7 @@ export const LITVM_NETWORK = {
   blockExplorerUrls: ['https://liteforge.explorer.caldera.xyz'],
 } as const;
 
-export const LITVM_FAUCET_URL = 'https://liteforge.hub.caldera.xyz';
+export const LITVM_FAUCET_URL = 'https://faucet.testnet.liteforge.zeeve.net/';
 export const LITVM_EXPLORER = LITVM_NETWORK.blockExplorerUrls[0];
 
 export const txUrl = (hash: string) => `${LITVM_EXPLORER}/tx/${hash}`;

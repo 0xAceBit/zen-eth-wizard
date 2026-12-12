@@ -435,7 +435,7 @@ export default function Landing() {
           <FooterCol title="LitVM Ecosystem" external links={[
             { label: 'Liteforge Hub Portal', to: 'https://liteforge.hub.caldera.xyz' },
             { label: 'Rollup Block Explorer', to: 'https://liteforge.explorer.caldera.xyz' },
-            { label: 'LitVM Testnet Faucet', to: 'https://liteforge.hub.caldera.xyz' },
+            { label: 'LitVM Testnet Faucet', to: 'https://faucet.testnet.liteforge.zeeve.net/' },
             { label: 'Caldera Sandbox', to: 'https://liteforge.hub.caldera.xyz' },
           ]} />
           
