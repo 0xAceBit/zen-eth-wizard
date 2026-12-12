@@ -24,7 +24,8 @@ export default function Header() {
 
         <nav className="hidden md:flex items-center gap-6">
           <Link to="/markets" className={navCls(pathname.startsWith('/markets'))}>Markets</Link>
-          <Link to="/create" className={navCls(pathname === '/create')}>Create</Link>
+          <Link to="/events" className={navCls(pathname.startsWith('/events'))}>Events</Link>
+          <Link to="/create" className={navCls(pathname === '/create' || pathname === '/create-event')}>Create</Link>
           <Link to="/portfolio" className={navCls(pathname === '/portfolio')}>Portfolio</Link>
         </nav>
 

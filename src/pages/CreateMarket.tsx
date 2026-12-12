@@ -120,7 +120,8 @@ export default function CreateMarket() {
       <Link to="/markets" className="text-sm text-textSecondary hover:text-white flex items-center gap-1 mb-4"><ArrowLeft size={14} /> All markets</Link>
       <div className="card p-6">
         <h1 className="text-2xl font-bold mb-1">Create a market</h1>
-        <p className="text-sm text-textSecondary mb-6">Ask whether an asset will be at or above a price when the market expires.</p>
+        <p className="text-sm text-textSecondary mb-2">Ask whether an asset will be at or above a price when the market expires.</p>
+        <p className="text-sm text-textSecondary mb-6">Want to ask about politics, sports or a crypto event instead? <Link to="/create-event" className="text-primary hover:underline">Create an event market</Link>.</p>
 
         <label className="text-xs text-textSecondary uppercase tracking-wide font-mono">Asset</label>
         <div className="grid grid-cols-4 gap-2 mt-1 mb-4">

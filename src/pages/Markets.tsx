@@ -35,6 +35,7 @@ export default function Markets() {
               {a}
             </button>
           ))}
+          <Link to="/events" className="btn-ghost flex items-center gap-1 text-sm">Event markets</Link>
           <Link to="/create" className="btn-primary flex items-center gap-1 text-sm">
             <Plus size={16} /> Create market
           </Link>

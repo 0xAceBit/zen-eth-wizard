@@ -6,6 +6,9 @@ import Markets from './pages/Markets';
 import MarketDetail from './pages/MarketDetail';
 import Portfolio from './pages/Portfolio';
 import CreateMarket from './pages/CreateMarket';
+import Events from './pages/Events';
+import EventDetail from './pages/EventDetail';
+import CreateEvent from './pages/CreateEvent';
 
 export { showToast };
 
@@ -19,6 +22,9 @@ export default function App() {
           <Route path="/markets" element={<Markets />} />
           <Route path="/markets/:id" element={<MarketDetail />} />
           <Route path="/create" element={<CreateMarket />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/events/:id" element={<EventDetail />} />
+          <Route path="/create-event" element={<CreateEvent />} />
           <Route path="/portfolio" element={<Portfolio />} />
         </Routes>
       </main>

@@ -9,18 +9,22 @@ Prediction markets on the LitVM LiteForge testnet. Anyone can create a market on
 - Create a market: pick an asset, a strike price in USD and an expiry date.
   - Wallets with free-creation access (an access NFT, or an approved wallet) pay nothing but network gas.
   - Everyone else pays a 0.05 zkLTC deposit. 10% is a creation fee and the rest is a bond you can reclaim after the market expires. The amounts can be changed by the contract owner.
-- Stake zkLTC on UP or DOWN before a market expires.
+- Create event markets on anything with a clear answer: politics, crypto, sports, entertainment. Add 2 to 6 options, a closing date and the rules for how the result is decided. Creation costs the same as price markets.
+- Stake zkLTC on UP or DOWN before a market expires, or on one option of an event market.
 - Claim winnings (or a refund if a market is voided) once it is settled.
 - Reclaim your creation bond from the market page after it expires.
 
-Markets are settled by a trusted resolver. An agent can propose the result after expiry and the resolver approves it. If nobody settles a market within 14 days of expiry, anyone can void it and every stake is refunded.
+Markets and events are settled by a trusted resolver. An agent can propose the result after expiry and the resolver approves it. If nobody settles a market within 14 days of expiry, anyone can void it and every stake is refunded.
 
 ## Pages
 
 - `/` Landing page with the trending live markets
 - `/markets` All markets with asset filters
 - `/markets/:id` Market details, staking, claims and bond refunds
-- `/create` Create a market
+- `/create` Create a price market
+- `/events` Event markets with category filters
+- `/events/:id` Event details, staking, claims and bond refunds
+- `/create-event` Create an event market
 - `/portfolio` Wallet balance and locally saved positions
 
 ## Tech stack
@@ -51,6 +55,7 @@ Create a `.env` file in the project root (it is git-ignored).
 | Variable | Purpose |
 | --- | --- |
 | `VITE_MARKETS_ADDRESS` | Address of the deployed market contract on LitVM. Without it the app shows demo markets only and market creation is switched off. |
+| `VITE_EVENTS_ADDRESS` | Address of the deployed event market contract on LitVM. Without it the Events pages show a coming-soon message. |
 | `VITE_SITE_URL` | Optional. Public site URL used for the social share image. On Vercel it is filled in automatically from the production domain. |
 
 ### Run, build, preview
@@ -76,6 +81,8 @@ The app asks wallets to add or update LitVM with these details. Wallets that alr
 ## Smart contract
 
 The contract source and its design notes are in `contracts/`. It is built and tested with Foundry and OpenZeppelin, and deployed to LitVM from your own wallet. After deploying, set its address as `VITE_MARKETS_ADDRESS` in `.env` and in your hosting provider's environment settings.
+
+An event can be settled early, once the event has happened, so the resolver or agent first closes staking and then settles it. Staking otherwise closes at the creator's closing date. Because real-world results are public, someone could still stake on a known result in the short gap before staking is closed, so only create and trust events with that in mind.
 
 Contract owner settings include the creation deposit, the fee percentage, the fee recipient, the resolver, the agent and the access NFT or access pass used for free creation.
 

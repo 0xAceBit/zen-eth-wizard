@@ -108,6 +108,18 @@ const REVERT_MESSAGES: Record<string, string> = {
   BondAlreadyClaimed: 'The bond was already reclaimed.',
   NotCreator: 'Only the market creator can do this.',
   EnforcedPause: 'The contract is paused right now.',
+  EventClosed: 'Staking is closed for this event.',
+  EventAlreadySettled: 'This event is already settled.',
+  EventNotSettled: 'This event has not been settled yet.',
+  EventNotClosed: 'This event has not closed yet.',
+  UnknownEvent: 'This event does not exist.',
+  InvalidOption: 'Pick one of the listed options.',
+  InvalidOptionCount: 'An event needs between 2 and 6 options.',
+  DuplicateOption: 'Every option must be different.',
+  InvalidCategory: 'Pick a valid category.',
+  InvalidClosesAt: 'The closing date must be between 1 hour and 2 years from now.',
+  InvalidQuestion: 'The question must be between 1 and 200 characters.',
+  InvalidRules: 'The resolution rules must be between 1 and 400 characters.',
 };
 
 const NOT_AUTHORIZED_HELP =
