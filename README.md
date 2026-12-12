@@ -1,102 +1,90 @@
-# Novyn Wizard
+# Novyn
 
-A React + Vite prediction market demo for LitVM Liteforge Testnet.
+Prediction markets on the LitVM LiteForge testnet. Anyone can create a market on whether a crypto asset will be at or above a price when it expires, and stake native `zkLTC` on UP or DOWN. Winners split the pool.
 
-This app is a UI prototype for an AI-powered prediction market experience. It lets users connect an injected EVM wallet, switch to the LitVM Liteforge testnet, browse mock markets, and place stakes in native `zkLTC` using a placeholder escrow flow.
+## What you can do
 
-## Key features
+- Connect an EVM wallet and switch to LitVM LiteForge in one click.
+- Browse live markets and filter them by asset (BTC, ETH, SOL, LTC).
+- Create a market: pick an asset, a strike price in USD and an expiry date.
+  - Wallets with free-creation access (an access NFT, or an approved wallet) pay nothing but network gas.
+  - Everyone else pays a 0.05 zkLTC deposit. 10% is a creation fee and the rest is a bond you can reclaim after the market expires. The amounts can be changed by the contract owner.
+- Stake zkLTC on UP or DOWN before a market expires.
+- Claim winnings (or a refund if a market is voided) once it is settled.
+- Reclaim your creation bond from the market page after it expires.
 
-- React 18 + Vite + TypeScript front-end
-- Tailwind CSS styling
-- Wallet connect via injected `window.ethereum`
-- LiteVM Liteforge Testnet network detection and auto-add/switch
-- Market browsing and filtering by asset
-- Market detail page with simulated price history
-- Stake placement using native `zkLTC` transfers to a placeholder escrow address
-- LocalStorage portfolio tracking for open positions
-- Toast notifications for transaction status
+Markets are settled by a trusted resolver. An agent can propose the result after expiry and the resolver approves it. If nobody settles a market within 14 days of expiry, anyone can void it and every stake is refunded.
 
 ## Pages
 
-- `/` — Landing page with intro content, feature summaries, and trending markets
-- `/markets` — Market listing with asset filters
-- `/markets/:id` — Individual market detail and stake panel
-- `/portfolio` — Connected wallet portfolio view, showing locally stored positions
+- `/` Landing page with the trending live markets
+- `/markets` All markets with asset filters
+- `/markets/:id` Market details, staking, claims and bond refunds
+- `/create` Create a market
+- `/portfolio` Wallet balance and locally saved positions
 
-## Architecture overview
+## Tech stack
 
-- `src/App.tsx` — App shell and router configuration
-- `src/main.tsx` — Root render, `BrowserRouter`, and `WalletProvider`
-- `src/contexts/WalletContext.tsx` — Wallet state, address, chain, balance, connect/disconnect, and LitVM switching
-- `src/lib/wallet.ts` — EVM wallet helpers, provider creation, network switching, and address formatting
-- `src/config/network.ts` — LitVM chain config, explorer URL helpers, and faucet link
-- `src/config/markets.ts` — Placeholder escrow address and `ESCROW_IS_PLACEHOLDER` flag
-- `src/data/markets.ts` — Static market definitions and deterministic mock price history
-- `src/pages/*` — Landing, Markets, MarketDetail, Portfolio UI pages
-- `src/components/*` — UI primitives such as `Header`, `FaucetButton`, `MarketCard`, and `Toaster`
+- React 18, TypeScript, Vite
+- Tailwind CSS, Framer Motion, Lucide icons, Recharts
+- ethers v6 for wallet and contract access
+- Solidity (Foundry, OpenZeppelin) for the market contract in `contracts/`
 
-## Getting started
+## Development
 
 ### Prerequisites
 
-- Node.js 18+ installed
-- Wallet extension such as MetaMask, Rabby, Rainbow, or Coinbase Wallet
-- Access to the LitVM Liteforge testnet RPC
+- Node.js 18 or newer (or Bun)
+- A browser wallet such as MetaMask, Rabby, Rainbow or Coinbase Wallet
+- Test zkLTC from the faucet: https://faucet.testnet.liteforge.zeeve.net/
 
-### Install dependencies
+### Install
 
 ```bash
 npm install
 ```
 
-### Run locally
+### Environment variables
+
+Create a `.env` file in the project root (it is git-ignored).
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_MARKETS_ADDRESS` | Address of the deployed market contract on LitVM. Without it the app shows demo markets only and market creation is switched off. |
+| `VITE_SITE_URL` | Optional. Public site URL used for the social share image. On Vercel it is filled in automatically from the production domain. |
+
+### Run, build, preview
 
 ```bash
 npm run dev
-```
-
-Open the local development URL shown by Vite.
-
-### Build for production
-
-```bash
 npm run build
+npm run preview
 ```
 
-## Network and wallet details
+## Network
 
-- Target chain: `LitVM Liteforge Testnet`
+- Network: LitVM LiteForge Testnet
 - Chain ID: `4441`
-- Native currency: `zkLTC`
-- RPC URL: `https://liteforge.rpc.caldera.xyz/http`
-- Explorer: `https://liteforge.explorer.caldera.xyz`
-- Faucet link: `https://liteforge.hub.caldera.xyz`
+- Currency: `zkLTC`
+- RPC: `https://rpc.testnet.liteforge.zeeve.net`
+- Explorer: `https://explorer.testnet.liteforge.zeeve.net`
+- Faucet: `https://faucet.testnet.liteforge.zeeve.net/`
+- Official reference: https://docs.litvm.com/get-started-on-testnet/network-configuration
 
-## Important implementation notes
+The app asks wallets to add or update LitVM with these details. Wallets that already have LitVM saved with an older RPC will show an update prompt that the user has to approve.
 
-- Market data is static and mocked in `src/data/markets.ts`.
-- `src/pages/MarketDetail.tsx` sends a native `zkLTC` transaction to `src/config/markets.ts`'s placeholder escrow address.
-- Position history is stored only in browser `localStorage` under the key `novyn_positions_<lowercase address>`.
-- `src/lib/wallet.ts` adds the LiteVM network if the wallet does not already have it.
-- `main.tsx` adds a global `Buffer` polyfill for browser compatibility.
+## Smart contract
 
-## Future improvements
+The contract source and its design notes are in `contracts/`. It is built and tested with Foundry and OpenZeppelin, and deployed to LitVM from your own wallet. After deploying, set its address as `VITE_MARKETS_ADDRESS` in `.env` and in your hosting provider's environment settings.
 
-- Replace placeholder escrow address with a deployed prediction market contract
-- Add real market settlement, price feeds, and contract-backed resolution
-- Persist positions with an on-chain or backend storage layer
-- Add pagination, search, and real-time market updates
+Contract owner settings include the creation deposit, the fee percentage, the fee recipient, the resolver, the agent and the access NFT or access pass used for free creation.
 
-## Scripts
+## Deploying the site
 
-- `npm run dev` — Start the Vite development server
-- `npm run build` — Compile TypeScript and build production assets
-- `npm run preview` — Preview the production build locally
+The repo includes `vercel.json`, which sends every path to `index.html` so direct links and page refreshes work on Vercel. Set `VITE_MARKETS_ADDRESS` in the project's environment variables before building.
 
-## Dependencies
+## Notes
 
-- `react`, `react-dom`, `react-router-dom`
-- `ethers`
-- `tailwindcss`, `postcss`, `autoprefixer`
-- `framer-motion`, `lucide-react`, `recharts`
-- `typescript`, `vite`
+- The Portfolio page only lists positions saved in the browser on this device. Onchain stakes are shown on each market page.
+- Prices shown next to markets are reference values. There is no onchain price feed, so the resolver decides each outcome.
+- This is testnet software. Review and audit the contract independently before using it with real funds.

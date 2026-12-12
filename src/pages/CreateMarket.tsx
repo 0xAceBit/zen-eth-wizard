@@ -149,7 +149,7 @@ export default function CreateMarket() {
           {address && quoteError && <p className="text-error">{quoteError}</p>}
           {address && !quoteError && !quote && <p className="text-textSecondary">Checking your access…</p>}
           {quote?.holdsNft && (
-            <p className="flex items-start gap-2 text-success"><Ticket size={16} className="mt-0.5 shrink-0" /> Your NFT lets you create markets for free. You only pay network gas.</p>
+            <p className="flex items-start gap-2 text-success"><Ticket size={16} className="mt-0.5 shrink-0" /> Your wallet has free market creation. No deposit or fee, you only pay network gas.</p>
           )}
           {quote && !quote.holdsNft && split && (
             <div>
