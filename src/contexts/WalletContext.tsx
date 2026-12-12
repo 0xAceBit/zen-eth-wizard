@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
 import { formatEther } from 'ethers';
-import { ensureLitVMNetwork, getInjected, getProvider, requestAccounts } from '../lib/wallet';
+import { ensureLitVMNetwork, getInjected, getProvider, getReadProvider, requestAccounts } from '../lib/wallet';
 import { LITVM_CHAIN_ID } from '../config/network';
 
 type WalletState = {
@@ -35,10 +35,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshBalance = useCallback(async () => {
-    const p = getProvider();
-    if (!p || !address) { setBalance('0'); return; }
+    if (!address) { setBalance('0'); return; }
     try {
-      const bal = await p.getBalance(address);
+      const bal = await getReadProvider().getBalance(address);
       setBalance(parseFloat(formatEther(bal)).toFixed(4));
     } catch {
       setBalance('0');

@@ -6,6 +6,7 @@ import { useWallet } from '../contexts/WalletContext';
 import { showToast } from '../components/Toaster';
 import FaucetButton from '../components/FaucetButton';
 import { txUrl } from '../config/network';
+import { friendlyError, getReadProvider } from '../lib/wallet';
 import { MARKETS_DEPLOYED, MAX_DURATION_SECONDS, MIN_DURATION_SECONDS } from '../config/contract';
 import { ASSET_LIST, CHAIN_ID_PREFIX, encodeAsset, readContract, toOnchainPrice, writeContract } from '../lib/markets';
 import type { Asset } from '../data/markets';
@@ -66,6 +67,13 @@ export default function CreateMarket() {
     if (!expiryValid) { showToast('Expiry must be between 1 hour and 1 year from now', 'error'); return; }
     setSubmitting(true);
     try {
+      if (!quote.holdsNft) {
+        const bal = await getReadProvider().getBalance(address);
+        if (bal < quote.required) {
+          showToast('Not enough zkLTC for the creation deposit. Use the faucet to get more.', 'error');
+          return;
+        }
+      }
       const c = await writeContract();
       const tx = await c.createMarket(
         encodeAsset(asset),
@@ -86,7 +94,7 @@ export default function CreateMarket() {
       void refreshBalance();
       navigate(newId ? `/markets/${CHAIN_ID_PREFIX}${newId}` : '/markets');
     } catch (e: any) {
-      showToast(e?.shortMessage || e?.reason || e?.message || 'Transaction failed', 'error');
+      showToast(friendlyError(e), 'error');
     } finally {
       setSubmitting(false);
     }

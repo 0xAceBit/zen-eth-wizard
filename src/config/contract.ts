@@ -26,6 +26,18 @@ export const MARKETS_ABI = [
   'function creationFeeBps() view returns (uint256)',
   'function MIN_STAKE() view returns (uint256)',
   'function paused() view returns (bool)',
+  'error StakeTooSmall(uint256 amount)',
+  'error MarketExpired(uint256 id)',
+  'error MarketAlreadySettled(uint256 id)',
+  'error MarketNotSettled(uint256 id)',
+  'error MarketNotExpired(uint256 id)',
+  'error UnknownMarket(uint256 id)',
+  'error IncorrectCreationValue(uint256 expected, uint256 actual)',
+  'error InvalidExpiry(uint64 expiresAt)',
+  'error NothingToClaim()',
+  'error BondAlreadyClaimed(uint256 id)',
+  'error NotCreator(uint256 id, address caller)',
+  'error EnforcedPause()',
   'event MarketCreated(uint256 indexed id, address indexed creator, bytes32 indexed asset, uint64 strike, uint64 expiresAt, uint128 bond, uint256 fee, bool nftGated, address resolver)',
 ] as const;
 

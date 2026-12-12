@@ -1,23 +1,14 @@
-import { Contract, JsonRpcProvider, decodeBytes32String, encodeBytes32String, formatEther } from 'ethers';
+import { Contract, decodeBytes32String, encodeBytes32String, formatEther } from 'ethers';
 import { useCallback, useEffect, useState } from 'react';
-import { LITVM_CHAIN_ID, LITVM_NETWORK } from '../config/network';
 import { MARKETS_ABI, MARKETS_ADDRESS, MARKETS_DEPLOYED, OUTCOME_VOID, PRICE_DECIMALS, SIDE_UP } from '../config/contract';
 import type { Asset, Market } from '../data/markets';
-import { getProvider } from './wallet';
+import { getProvider, getReadProvider } from './wallet';
 
 // No price oracle exists onchain; the app shows these reference prices next to onchain markets.
 export const REFERENCE_PRICES: Record<Asset, number> = { BTC: 109840, ETH: 4120, SOL: 284, LTC: 118.4 };
 export const ASSET_LIST: Asset[] = ['BTC', 'ETH', 'SOL', 'LTC'];
 
 export const CHAIN_ID_PREFIX = 'chain-';
-
-let readProvider: JsonRpcProvider | null = null;
-function getReadProvider(): JsonRpcProvider {
-  if (!readProvider) {
-    readProvider = new JsonRpcProvider(LITVM_NETWORK.rpcUrls[0], LITVM_CHAIN_ID, { staticNetwork: true });
-  }
-  return readProvider;
-}
 
 export function readContract(): Contract {
   return new Contract(MARKETS_ADDRESS, MARKETS_ABI, getReadProvider());

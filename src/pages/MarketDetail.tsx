@@ -9,7 +9,7 @@ import type { Market } from '../data/markets';
 import { MARKETS_ADDRESS, SIDE_DOWN, SIDE_UP } from '../config/contract';
 import { outcomeLabel, readContract, useOnchainMarket, writeContract } from '../lib/markets';
 import { useWallet } from '../contexts/WalletContext';
-import { getProvider } from '../lib/wallet';
+import { friendlyError, getProvider, getReadProvider } from '../lib/wallet';
 import { ESCROW_ADDRESS, ESCROW_IS_PLACEHOLDER } from '../config/markets';
 import { txUrl, addressUrl } from '../config/network';
 import FaucetButton from '../components/FaucetButton';
@@ -50,7 +50,7 @@ export default function MarketDetail() {
       showToast('Confirmed on LitVM', 'success', txUrl(tx.hash));
       await Promise.all([reloadChain(), refreshBalance()]);
     } catch (e: any) {
-      showToast(e?.shortMessage || e?.reason || e?.message || 'Transaction failed', 'error');
+      showToast(friendlyError(e), 'error');
     } finally {
       setBusyAction(null);
     }
@@ -84,8 +84,14 @@ export default function MarketDetail() {
 
     if (onchain) {
       if (onchain.settled || Date.now() >= onchain.expiresAt) { showToast('Staking is closed for this market', 'error'); return; }
+      if (parsed < 0.0001) { showToast('The minimum stake is 0.0001 zkLTC', 'error'); return; }
       setSubmitting(true);
       try {
+        const bal = await getReadProvider().getBalance(address);
+        if (bal < parseEther(amount)) {
+          showToast('Not enough zkLTC in your wallet. Use the faucet to get more.', 'error');
+          return;
+        }
         const c = await writeContract();
         const tx = await c.stake(onchain.onchainId, side === 'UP' ? SIDE_UP : SIDE_DOWN, { value: parseEther(amount) });
         showToast(`Stake submitted: ${amount} zkLTC ${side}`, 'success', txUrl(tx.hash));
@@ -93,7 +99,7 @@ export default function MarketDetail() {
         showToast('Confirmed on LitVM', 'success', txUrl(tx.hash));
         await Promise.all([reloadChain(), refreshBalance()]);
       } catch (e: any) {
-        showToast(e?.shortMessage || e?.reason || e?.message || 'Transaction failed', 'error');
+        showToast(friendlyError(e), 'error');
       } finally {
         setSubmitting(false);
       }
@@ -131,7 +137,7 @@ export default function MarketDetail() {
 
       showToast(`Confirmed on LitVM ✓`, 'success', txUrl(tx.hash));
     } catch (e: any) {
-      showToast(e?.shortMessage || e?.message || 'Transaction failed', 'error');
+      showToast(friendlyError(e), 'error');
     } finally {
       setSubmitting(false);
     }
