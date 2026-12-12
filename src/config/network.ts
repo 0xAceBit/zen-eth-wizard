@@ -1,18 +1,18 @@
-// LitVM Liteforge Testnet — https://liteforge.hub.caldera.xyz
+// LitVM LiteForge Testnet. Official details: https://docs.litvm.com/get-started-on-testnet/network-configuration
 export const LITVM_CHAIN_ID = 4441;
 export const LITVM_CHAIN_ID_HEX = '0x1159';
 
 export const LITVM_NETWORK = {
   chainId: LITVM_CHAIN_ID_HEX,
-  chainName: 'LitVM Liteforge Testnet',
+  chainName: 'LitVM LiteForge',
   nativeCurrency: {
     name: 'zkLTC',
     symbol: 'zkLTC',
     decimals: 18,
   },
-  // First entry is also used for app reads. The Caldera endpoint rate-limits and sends no CORS headers to browsers.
-  rpcUrls: ['https://rpc.testnet.liteforge.zeeve.net', 'https://liteforge.rpc.caldera.xyz/http'],
-  blockExplorerUrls: ['https://liteforge.explorer.caldera.xyz'],
+  // The app also reads from the first RPC. The old Caldera RPC is retired; LiteForge now runs on Zeeve.
+  rpcUrls: ['https://rpc.testnet.liteforge.zeeve.net'],
+  blockExplorerUrls: ['https://explorer.testnet.liteforge.zeeve.net'],
 } as const;
 
 export const LITVM_FAUCET_URL = 'https://faucet.testnet.liteforge.zeeve.net/';

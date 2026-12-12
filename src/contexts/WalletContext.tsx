@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
 import { formatEther } from 'ethers';
-import { ensureLitVMNetwork, getInjected, getProvider, getReadProvider, requestAccounts } from '../lib/wallet';
+import { ensureLitVMNetwork, getInjected, getProvider, getReadProvider, requestAccounts, syncLitVMNetworkConfig } from '../lib/wallet';
 import { LITVM_CHAIN_ID } from '../config/network';
 
 type WalletState = {
@@ -91,6 +91,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => { refreshBalance(); }, [address, chainId, refreshBalance]);
+
+  // Ask already-connected wallets to update their saved LitVM entry to the current RPC and explorer.
+  useEffect(() => {
+    if (address && chainId === LITVM_CHAIN_ID) { void syncLitVMNetworkConfig(); }
+  }, [address, chainId]);
 
   const value = useMemo<WalletState>(() => ({
     address, chainId, balance, isOnLitVM, connecting,

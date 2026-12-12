@@ -31,13 +31,37 @@ export async function requestAccounts(): Promise<string[]> {
   return accounts;
 }
 
+// Bump this when the official RPC / explorer change so wallets are asked to update their saved entry again.
+const NET_CONFIG_VERSION = 'zeeve-2026-11';
+const NET_SYNCED_KEY = `novyn_net_synced_${NET_CONFIG_VERSION}`;
+const NET_TRIED_KEY = `novyn_net_tried_${NET_CONFIG_VERSION}`;
+
 /**
- * One-click add LitVM network. Tries to switch first, and if the chain is
- * unknown (error 4902) it adds it with full RPC + native-token params.
+ * Asks the wallet to add/update LitVM with the current RPC and explorer. Wallets that already have chain 4441
+ * saved with different URLs show an "update network" approval; the wallet decides, the app cannot force it.
+ * Runs once per wallet until approved, and at most once per browser session (unless `force` is set by a click).
  */
+export async function syncLitVMNetworkConfig(force = false): Promise<void> {
+  const eth = getInjected();
+  if (!eth) return;
+  try {
+    if (localStorage.getItem(NET_SYNCED_KEY) === '1') return;
+    if (!force && sessionStorage.getItem(NET_TRIED_KEY) === '1') return;
+    sessionStorage.setItem(NET_TRIED_KEY, '1');
+  } catch { /* storage unavailable: just try once */ }
+  try {
+    await eth.request({ method: 'wallet_addEthereumChain', params: [LITVM_NETWORK] });
+    try { localStorage.setItem(NET_SYNCED_KEY, '1'); } catch { /* ignore */ }
+  } catch {
+    // User declined or the wallet does not support updating: they can still use the network as is.
+  }
+}
+
+/** Adds LitVM with the current RPC and explorer if missing, updates it if outdated, then switches to it. */
 export async function ensureLitVMNetwork(): Promise<void> {
   const eth = getInjected();
   if (!eth) throw new Error('No EVM wallet detected.');
+  await syncLitVMNetworkConfig(true);
   try {
     await eth.request({
       method: 'wallet_switchEthereumChain',
