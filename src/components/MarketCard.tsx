@@ -39,7 +39,7 @@ export default function MarketCard({ m }: { m: Market }) {
         </span>
       </div>
       <div className="mt-3 pt-3 border-t border-border flex items-center gap-1 text-xs text-textSecondary">
-        <Users size={12} /> {m.participants} traders · pool {total.toFixed(1)} zkLTC
+        <Users size={12} /> {'onchainId' in m ? 'Onchain' : `${m.participants} traders`} · pool {total.toFixed(1)} zkLTC
       </div>
     </Link>
   );

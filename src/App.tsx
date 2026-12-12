@@ -5,6 +5,7 @@ import Landing from './pages/Landing';
 import Markets from './pages/Markets';
 import MarketDetail from './pages/MarketDetail';
 import Portfolio from './pages/Portfolio';
+import CreateMarket from './pages/CreateMarket';
 
 export { showToast };
 
@@ -17,6 +18,7 @@ export default function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/markets" element={<Markets />} />
           <Route path="/markets/:id" element={<MarketDetail />} />
+          <Route path="/create" element={<CreateMarket />} />
           <Route path="/portfolio" element={<Portfolio />} />
         </Routes>
       </main>

@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, TrendingUp, TrendingDown, Clock, Users, ExternalLink } from 'lucide-react';
 import { LineChart, Line, ResponsiveContainer, YAxis, Tooltip } from 'recharts';
-import { parseEther } from 'ethers';
+import { formatEther, parseEther } from 'ethers';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { getMarket, priceHistory } from '../data/markets';
+import type { Market } from '../data/markets';
+import { MARKETS_ADDRESS, SIDE_DOWN, SIDE_UP } from '../config/contract';
+import { outcomeLabel, readContract, useOnchainMarket, writeContract } from '../lib/markets';
 import { useWallet } from '../contexts/WalletContext';
 import { getProvider } from '../lib/wallet';
 import { ESCROW_ADDRESS, ESCROW_IS_PLACEHOLDER } from '../config/markets';
@@ -16,13 +19,46 @@ type Side = 'UP' | 'DOWN';
 
 export default function MarketDetail() {
   const { id } = useParams();
-  const market = id ? getMarket(id) : undefined;
-  const { address, isOnLitVM, balance, connect, switchToLitVM } = useWallet();
+  const staticMarket = id ? getMarket(id) : undefined;
+  const { market: chainMarket, loading: chainLoading, reload: reloadChain } = useOnchainMarket(id);
+  const market: Market | undefined = staticMarket ?? chainMarket ?? undefined;
+  const onchain = !staticMarket && chainMarket ? chainMarket : null;
+  const { address, isOnLitVM, balance, connect, switchToLitVM, refreshBalance } = useWallet();
   const [side, setSide] = useState<Side>('UP');
   const [amount, setAmount] = useState('0.1');
   const [submitting, setSubmitting] = useState(false);
+  const [claimable, setClaimable] = useState<bigint>(0n);
+  const [busyAction, setBusyAction] = useState<'claim' | 'bond' | null>(null);
 
   const history = useMemo(() => market ? priceHistory(market.asset, market.currentPrice) : [], [market]);
+
+  useEffect(() => {
+    if (!onchain || !address || !onchain.settled) { setClaimable(0n); return; }
+    readContract().claimable(onchain.onchainId, address).then((v: bigint) => setClaimable(v)).catch(() => setClaimable(0n));
+  }, [onchain, address]);
+
+  const runAction = async (kind: 'claim' | 'bond') => {
+    if (!onchain) return;
+    if (!address) { await connect(); return; }
+    if (!isOnLitVM) { await switchToLitVM(); return; }
+    setBusyAction(kind);
+    try {
+      const c = await writeContract();
+      const tx = kind === 'claim' ? await c.claim(onchain.onchainId) : await c.claimBond(onchain.onchainId);
+      showToast(kind === 'claim' ? 'Claim submitted' : 'Bond refund submitted', 'success', txUrl(tx.hash));
+      await tx.wait();
+      showToast('Confirmed on LitVM', 'success', txUrl(tx.hash));
+      await Promise.all([reloadChain(), refreshBalance()]);
+    } catch (e: any) {
+      showToast(e?.shortMessage || e?.reason || e?.message || 'Transaction failed', 'error');
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  if (!market && chainLoading) {
+    return <div className="pt-20 text-center text-textSecondary">Loading market from LitVM…</div>;
+  }
 
   if (!market) {
     return (
@@ -34,8 +70,8 @@ export default function MarketDetail() {
   }
 
   const totalPool = market.totalUpStake + market.totalDownStake;
-  const upOdds = totalPool ? totalPool / market.totalUpStake : 2;
-  const downOdds = totalPool ? totalPool / market.totalDownStake : 2;
+  const upOdds = market.totalUpStake > 0 ? totalPool / market.totalUpStake : 2;
+  const downOdds = market.totalDownStake > 0 ? totalPool / market.totalDownStake : 2;
   const potentialReturn = parseFloat(amount || '0') * (side === 'UP' ? upOdds : downOdds);
 
   const placeStake = async () => {
@@ -45,6 +81,24 @@ export default function MarketDetail() {
     if (!parsed || parsed <= 0) { showToast('Enter an amount of zkLTC to stake', 'error'); return; }
     const provider = getProvider();
     if (!provider) { showToast('No wallet provider', 'error'); return; }
+
+    if (onchain) {
+      if (onchain.settled || Date.now() >= onchain.expiresAt) { showToast('Staking is closed for this market', 'error'); return; }
+      setSubmitting(true);
+      try {
+        const c = await writeContract();
+        const tx = await c.stake(onchain.onchainId, side === 'UP' ? SIDE_UP : SIDE_DOWN, { value: parseEther(amount) });
+        showToast(`Stake submitted: ${amount} zkLTC ${side}`, 'success', txUrl(tx.hash));
+        await tx.wait();
+        showToast('Confirmed on LitVM', 'success', txUrl(tx.hash));
+        await Promise.all([reloadChain(), refreshBalance()]);
+      } catch (e: any) {
+        showToast(e?.shortMessage || e?.reason || e?.message || 'Transaction failed', 'error');
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -122,18 +176,40 @@ export default function MarketDetail() {
         <div className="card p-6 mt-4">
           <h3 className="font-semibold mb-3">Pool composition</h3>
           <div className="flex gap-1 h-3 rounded-full overflow-hidden mb-3">
-            <div className="bg-success" style={{ width: `${(market.totalUpStake / totalPool) * 100}%` }} />
-            <div className="bg-error" style={{ width: `${(market.totalDownStake / totalPool) * 100}%` }} />
+            <div className="bg-success" style={{ width: `${totalPool ? (market.totalUpStake / totalPool) * 100 : 50}%` }} />
+            <div className="bg-error" style={{ width: `${totalPool ? (market.totalDownStake / totalPool) * 100 : 50}%` }} />
           </div>
           <div className="grid grid-cols-2 gap-4 text-sm font-mono">
             <div className="flex items-center gap-2 text-success"><TrendingUp size={14} /> UP {market.totalUpStake.toFixed(2)} zkLTC · {upOdds.toFixed(2)}x</div>
             <div className="flex items-center gap-2 text-error justify-end"><TrendingDown size={14} /> DOWN {market.totalDownStake.toFixed(2)} zkLTC · {downOdds.toFixed(2)}x</div>
           </div>
           <p className="text-xs text-textSecondary mt-4">
-            Escrow: <a href={addressUrl(ESCROW_ADDRESS)} target="_blank" rel="noreferrer" className="font-mono text-primary hover:underline inline-flex items-center gap-1">{ESCROW_ADDRESS.slice(0,10)}…{ESCROW_ADDRESS.slice(-6)} <ExternalLink size={10} /></a>
-            {ESCROW_IS_PLACEHOLDER && <span className="ml-2 chip" style={{background:'rgba(245,158,11,0.12)', color:'#fbbf24', borderColor:'rgba(245,158,11,0.3)'}}>testnet placeholder</span>}
+            {onchain ? 'Contract' : 'Escrow'}: <a href={addressUrl(onchain ? MARKETS_ADDRESS : ESCROW_ADDRESS)} target="_blank" rel="noreferrer" className="font-mono text-primary hover:underline inline-flex items-center gap-1">{(onchain ? MARKETS_ADDRESS : ESCROW_ADDRESS).slice(0,10)}…{(onchain ? MARKETS_ADDRESS : ESCROW_ADDRESS).slice(-6)} <ExternalLink size={10} /></a>
+            {!onchain && ESCROW_IS_PLACEHOLDER && <span className="ml-2 chip" style={{background:'rgba(245,158,11,0.12)', color:'#fbbf24', borderColor:'rgba(245,158,11,0.3)'}}>testnet placeholder</span>}
           </p>
         </div>
+
+        {onchain && (
+          <div className="card p-6 mt-4">
+            <h3 className="font-semibold mb-1">Status: {outcomeLabel(onchain)}</h3>
+            <p className="text-xs text-textSecondary mb-4">
+              Created by <a href={addressUrl(onchain.creator)} target="_blank" rel="noreferrer" className="font-mono text-primary hover:underline">{onchain.creator.slice(0, 6)}…{onchain.creator.slice(-4)}</a>
+              {' '}· an agent proposes the result after expiry and the resolver approves it.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              {onchain.settled && claimable > 0n && (
+                <button onClick={() => runAction('claim')} disabled={busyAction !== null} className="btn-success">
+                  {busyAction === 'claim' ? 'Confirming…' : `Claim ${parseFloat(formatEther(claimable)).toFixed(4)} zkLTC`}
+                </button>
+              )}
+              {address && address.toLowerCase() === onchain.creator.toLowerCase() && !onchain.bondClaimed && parseFloat(onchain.bond) > 0 && Date.now() >= onchain.expiresAt && (
+                <button onClick={() => runAction('bond')} disabled={busyAction !== null} className="btn-primary">
+                  {busyAction === 'bond' ? 'Confirming…' : `Reclaim bond (${onchain.bond} zkLTC)`}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Stake panel */}
