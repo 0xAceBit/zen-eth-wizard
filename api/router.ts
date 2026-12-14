@@ -4,14 +4,22 @@ import { rateLimit } from './_lib/cache.js';
 import { matchRoute } from './_lib/routes/index.js';
 
 /**
- * Single serverless function for the whole /api surface. Keeping everything in one function stays inside
+ * Single serverless function for the whole /api surface (api/router.ts). Keeping everything in one function stays inside
  * Vercel Hobby's function limit. Public, versioned routes live under /api/v1 and are added in later steps.
  */
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
     const url = new URL(req.url ?? '/', 'http://localhost');
-    // /api/v1/foo -> /v1/foo
-    const path = url.pathname.replace(/^\/api/, '').replace(/\/+$/, '') || '/';
+    // vercel.json rewrites every /api/* request to /api/router?p=<original path>, because Vercel does not
+    // route nested paths to a single catch-all file. Fall back to the URL path when called directly.
+    const helperQuery = (req as { query?: Record<string, string | string[] | undefined> }).query;
+    const passed = helperQuery?.p ?? url.searchParams.get('p');
+    const passedPath = Array.isArray(passed) ? passed.join('/') : passed;
+    url.searchParams.delete('p');
+    const path = (passedPath !== undefined && passedPath !== null
+      ? '/' + passedPath.replace(/^\/+/, '')
+      : url.pathname.replace(/^\/api(\/router)?/, '')
+    ).replace(/\/+$/, '') || '/';
     const isPublic = path.startsWith('/v1/') || path === '/health';
     if (isPublic) setPublicCors(res);
 
