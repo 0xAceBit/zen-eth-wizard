@@ -64,6 +64,28 @@ export function openApiDocument(baseUrl: string) {
           responses: { '200': { description: 'History' }, '404': { description: 'Not found' } },
         },
       },
+      '/api/v1/sentiment/{type}/{id}': {
+        get: {
+          summary: 'Sentiment Index',
+          description: 'A 0 to 100 score with every component, its weight and detail. Price markets get a directional score; events get a consensus score.',
+          parameters: [typeParam, idParam],
+          responses: { '200': { description: 'Sentiment' }, '404': { description: 'Not found' } },
+        },
+      },
+      '/api/v1/sentiment/mood': { get: { summary: 'Crypto market mood', responses: { '200': { description: 'Fear and Greed plus 24h moves' } } } },
+      '/api/v1/insight/{type}/{id}': {
+        get: {
+          summary: 'Stored AI market note',
+          description: 'Returns the note prepared by the hourly job, or status "pending". Public requests never trigger AI calls.',
+          parameters: [typeParam, idParam],
+          responses: { '200': { description: 'Insight or pending' } },
+        },
+      },
+      '/api/v1/drafts/{type}/{id}': {
+        get: { summary: 'Agent outcome draft', parameters: [typeParam, idParam], responses: { '200': { description: 'Draft or status "none"' } } },
+      },
+      '/api/v1/scorecard': { get: { summary: 'Accuracy scorecard', responses: { '200': { description: 'Hit rates, Brier scores and calibration' } } } },
+      '/api/v1/analytics': { get: { summary: 'Cross-market analytics', responses: { '200': { description: 'Trending, contested, closing soon, movers, categories' } } } },
     },
   };
 }

@@ -95,3 +95,33 @@ The repo includes `vercel.json`, which sends every path to `index.html` so direc
 - The Portfolio page only lists positions saved in the browser on this device. Onchain stakes are shown on each market page.
 - Prices shown next to markets are reference values. There is no onchain price feed, so the resolver decides each outcome.
 - This is testnet software. Review and audit the contract independently before using it with real funds.
+
+## Market intelligence
+
+Novyn also works as a data layer for prediction markets on LitVM:
+
+- Live implied odds, a payout simulator and pool history charts on every market and event.
+- A transparent Sentiment Index (0 to 100) with its weights shown, and an AI market note for each market.
+- An AI agent that drafts outcomes for closed markets and can post a proposal onchain. Only the resolver can settle.
+- A public accuracy scorecard at `/scorecard` and cross-market analytics at `/intelligence`.
+- A free read-only API at `/api/v1/*` (docs and live examples at `/developers`) and embeddable widgets (`/embed.js`).
+- A resolver console at `/resolve`, shown only to the resolver wallets.
+
+### Extra environment variables (set in Vercel, never `VITE_`)
+
+| Name | Purpose |
+| --- | --- |
+| `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` | Any OpenAI-compatible AI provider, for market notes and event drafts |
+| `AI_DAILY_CALLS` | Optional daily cap on AI calls (default 300) |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis (added by the Vercel integration), for the cache, history index, snapshots and scorecard |
+| `CRON_SECRET` | Protects the background routes; also set as a GitHub repository secret |
+| `AGENT_PRIVATE_KEY` | A dedicated wallet that can only propose outcomes. Keep it nearly empty |
+| `LITVM_RPC_URL` | Optional RPC override for the server |
+
+GitHub repository secrets `SITE_URL` and `CRON_SECRET` power `docs/agent-cron.workflow.yml` (copy it to `.github/workflows/` to enable the schedule).
+
+To check your setup, run `curl -H "Authorization: Bearer $CRON_SECRET" https://YOUR-SITE/api/admin/status`. It reports what is configured and working, never the values.
+
+### Tests
+
+`bun test tests` runs the odds, history, sentiment and scoring tests.

@@ -11,6 +11,8 @@ import { MARKETS_DEPLOYED } from '../config/contract';
 import { useOnchainMarkets } from '../lib/markets';
 import MarketCard from '../components/MarketCard';
 import FaucetButton from '../components/FaucetButton';
+import MoodStrip from '../components/MoodStrip';
+import ErrorBoundary from '../components/ErrorBoundary';
 import { useWallet } from '../contexts/WalletContext';
 import { LITVM_NETWORK } from '../config/network';
 
@@ -70,11 +72,11 @@ export default function Landing() {
 
               <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.08] mb-6 text-textPrimary">
                 <span>
-                  Predict the Future with
+                  The Intelligence Layer for
                 </span>
                 <br />
                 <span className="text-primary">
-                  AI-Powered Markets
+                  Prediction Markets
                 </span>
                 <span>
                   {' '}on LitVM
@@ -82,9 +84,9 @@ export default function Landing() {
               </h1>
 
               <p className="text-base sm:text-lg text-textSecondary max-w-xl mb-8 leading-relaxed">
-                Participate in decentralized prediction markets powered by LitVM. Forecast
-                real-world events, discover market sentiment, and earn rewards through
-                transparent, intelligent, and secure prediction infrastructure.
+                Create and trade prediction markets on LitVM, then see what the crowd, the data and
+                AI make of them. Live odds, a transparent Sentiment Index, AI market notes and a public
+                accuracy scorecard, with an open API for builders.
               </p>
 
               {/* Call to Actions */}
@@ -115,6 +117,7 @@ export default function Landing() {
                   Explore Markets
                 </a>
                 
+                <Link to="/intelligence" className="btn-ghost flex items-center gap-2 px-6 py-3.5 text-sm">Market Intelligence</Link>
                 <FaucetButton compact />
               </div>
 
@@ -133,6 +136,7 @@ export default function Landing() {
                   <span>Native zkLTC Stake Pools</span>
                 </span>
               </div>
+              <ErrorBoundary label="Market mood"><MoodStrip /></ErrorBoundary>
             </motion.div>
           </div>
 
@@ -193,31 +197,31 @@ export default function Landing() {
             {
               icon: Brain,
               title: 'AI-Powered Market Signals',
-              desc: 'Intelligent LLM agents active on-chain, constantly crawling social sentiment, price signals, and news feeds to flag pool inefficiencies.',
+              desc: 'An AI note for every market, built from public headlines and live market data. An AI agent also drafts proposed outcomes, and a human resolver always approves them.',
               iconColor: 'text-primary'
             },
             {
               icon: Shield,
               title: 'Trustless Collateral Pools',
-              desc: 'Every stake is automatically locked in transparent smart escrows. Settle natively with zkLTC without trusting central bridges.',
+              desc: 'Every stake is locked in transparent smart contracts and settled natively in zkLTC. Anyone can check every stake, payout and refund onchain.',
               iconColor: 'text-secondary'
             },
             {
               icon: Zap,
               title: 'Sub-Second Transactions',
-              desc: 'Experience immediate trades. LitVM virtual machine delivers lightning-quick transactions on the Liteforge chain with gas-free mints.',
+              desc: 'LitVM confirms transactions quickly on the LiteForge chain, with network fees paid in zkLTC.',
               iconColor: 'text-accent'
             },
             {
               icon: BarChart3,
               title: 'Dynamic Liquidity Escrow',
-              desc: 'Open stake metrics with an intuitive AMM model. Stake rewards automatically compound and winners divide pools proportionally.',
+              desc: 'Live implied odds, a payout simulator and pool depth charts. Winners split the pool in proportion to what they staked.',
               iconColor: 'text-success'
             },
             {
               icon: Sparkles,
               title: 'Deep Sentiment Index',
-              desc: 'View comprehensive real-time order sheets, historical charts, price standard deviations, and consensus forecasts in a single frame.',
+              desc: 'A transparent 0 to 100 score blending crowd stakes, 24h momentum, market mood and news tone, with the weights shown and a public scorecard of how accurate it has been.',
               iconColor: 'text-warning'
             },
             {

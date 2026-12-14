@@ -12,6 +12,9 @@ import { useWallet } from '../contexts/WalletContext';
 import ErrorBoundary from '../components/ErrorBoundary';
 import OddsPanel from '../components/OddsPanel';
 import PoolCharts from '../components/PoolCharts';
+import SentimentGauge from '../components/SentimentGauge';
+import InsightCard from '../components/InsightCard';
+import AgentDraftBanner from '../components/AgentDraftBanner';
 import { friendlyError, getAuthorizedSigner, getProvider, getReadProvider } from '../lib/wallet';
 import { ESCROW_ADDRESS, ESCROW_IS_PLACEHOLDER } from '../config/markets';
 import { txUrl, addressUrl } from '../config/network';
@@ -209,7 +212,12 @@ export default function MarketDetail() {
         </ErrorBoundary>
 
         {onchain && (
-          <ErrorBoundary label="The history chart"><PoolCharts type="price" id={onchain.onchainId} /></ErrorBoundary>
+          <>
+            <ErrorBoundary label="The agent draft"><AgentDraftBanner type="price" id={onchain.onchainId} labels={['UP', 'DOWN']} settled={onchain.settled} /></ErrorBoundary>
+            <ErrorBoundary label="The history chart"><PoolCharts type="price" id={onchain.onchainId} /></ErrorBoundary>
+            <ErrorBoundary label="The sentiment index"><SentimentGauge type="price" id={onchain.onchainId} /></ErrorBoundary>
+            <ErrorBoundary label="The AI note"><InsightCard type="price" id={onchain.onchainId} labels={['UP', 'DOWN']} /></ErrorBoundary>
+          </>
         )}
 
         {onchain && (

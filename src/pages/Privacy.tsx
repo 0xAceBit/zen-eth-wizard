@@ -20,9 +20,16 @@ export default function Privacy() {
           <li>The LitVM RPC, explorer and faucet, operated by Zeeve, which receive the requests the app and your wallet make to the network.</li>
           <li>Our hosting provider, which serves the website and may keep standard server logs.</li>
           <li>Google Fonts, which serves the typefaces used by the site.</li>
+          <li>An AI provider, which receives public market details and public news headlines to write market notes and draft outcomes. It does not receive wallet addresses or personal data.</li>
+          <li>A cache and database service (Upstash Redis) that stores market snapshots, AI notes, scorecard records and short-lived rate-limit counters, which are keyed by IP address and expire within minutes.</li>
+          <li>Public data sources used for market notes and the Sentiment Index: Coinbase and Kraken (prices), alternative.me (Fear and Greed Index) and Google News (headlines). These requests are made by our servers, not by your browser.</li>
           <li>Links you follow to social platforms such as X, Discord or GitHub.</li>
         </ul>
         <p>We do not sell personal data and we do not run advertising trackers.</p>
+      </LegalSection>
+
+      <LegalSection title="Public API and widgets">
+        <p>Novyn offers a read-only public API and embeddable widgets that serve public market data. Requests to them may be logged by our hosting provider, including IP address and the site embedding a widget, and are rate limited. They contain no wallet or account data.</p>
       </LegalSection>
 
       <LegalSection title="Analytics and cookies">

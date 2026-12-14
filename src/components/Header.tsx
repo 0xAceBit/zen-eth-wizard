@@ -4,10 +4,12 @@ import { Wallet, AlertTriangle, LogOut, Menu, X } from 'lucide-react';
 import { useWallet } from '../contexts/WalletContext';
 import { shortAddr } from '../lib/wallet';
 import FaucetButton from './FaucetButton';
+import { useResolverAccess } from '../lib/resolver';
 
 const NAV = [
   { to: '/markets', label: 'Markets', match: (p: string) => p.startsWith('/markets') },
   { to: '/events', label: 'Events', match: (p: string) => p.startsWith('/events') },
+  { to: '/intelligence', label: 'Intelligence', match: (p: string) => p === '/intelligence' || p === '/scorecard' },
   { to: '/create', label: 'Create', match: (p: string) => p === '/create' || p === '/create-event' },
   { to: '/portfolio', label: 'Portfolio', match: (p: string) => p === '/portfolio' },
 ];
@@ -16,6 +18,8 @@ export default function Header() {
   const { address, isOnLitVM, balance, connecting, connect, disconnect, switchToLitVM } = useWallet();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  const { allowed: canResolve } = useResolverAccess(address);
+  const nav = canResolve ? [...NAV, { to: '/resolve', label: 'Resolve', match: (p: string) => p === '/resolve' }] : NAV;
 
   useEffect(() => { setOpen(false); }, [pathname]);
 
@@ -34,7 +38,7 @@ export default function Header() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">
-          {NAV.map((n) => <Link key={n.to} to={n.to} className={navCls(n.match(pathname))}>{n.label}</Link>)}
+          {nav.map((n) => <Link key={n.to} to={n.to} className={navCls(n.match(pathname))}>{n.label}</Link>)}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -68,7 +72,7 @@ export default function Header() {
       {open && (
         <div className="md:hidden border-t border-borderSubtle bg-background px-4 pb-4 pt-2">
           <nav className="flex flex-col">
-            {NAV.map((n) => (
+            {nav.map((n) => (
               <Link key={n.to} to={n.to} className={`py-3 border-b border-borderSubtle ${navCls(n.match(pathname))}`}>{n.label}</Link>
             ))}
           </nav>

@@ -29,6 +29,15 @@ export default function Terms() {
         <p>You are solely responsible for what you create. The question, options and rules of an event are free text written by the creator and are not reviewed in advance. Do not create markets that are unlawful, defamatory, hateful, harassing, that target private individuals, that encourage violence or harm, or that infringe the rights of others. We may remove markets from the interface and the contract owner may void them. Do not create markets on events you can influence or on information you are not allowed to use.</p>
       </LegalSection>
 
+      <LegalSection title="6A. AI content, the agent and market data">
+        <p>Market notes, sentiment scores, drafts and scorecards are generated automatically from public data, onchain activity and AI models. They can be wrong, late or incomplete, and they are informational only. Do not rely on them for decisions. An AI agent may post a proposed outcome onchain, but only the resolver can settle a market, and a settlement can still be mistaken.</p>
+        <p>The scorecard is based on a small number of testnet markets and the forecasts saved while they were open. Past accuracy does not predict future accuracy.</p>
+      </LegalSection>
+
+      <LegalSection title="6B. Public API and widgets">
+        <p>You may use the public API and widgets for lawful purposes, within the published rate limits, and without trying to overload or bypass them. Please credit "Data from Novyn". Data is provided as is, may change or stop at any time, and is not financial advice. We may block abusive use.</p>
+      </LegalSection>
+
       <LegalSection title="7. Eligibility and local laws">
         <p>You must be of legal age where you live and you are responsible for following the laws that apply to you. Prediction markets and similar products are restricted or prohibited in some places. Do not use Novyn if it is not permitted for you, if you are subject to sanctions, or if you are in a restricted jurisdiction.</p>
       </LegalSection>
