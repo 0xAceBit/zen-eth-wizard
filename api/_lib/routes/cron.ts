@@ -21,7 +21,7 @@ export const agentCron: Handler = async ({ req, res, url }) => {
   const report: { type: string; id: number; action: string; detail?: string }[] = [];
 
   for (const m of waiting.slice(0, 10)) {
-    if (Date.now() - started > 22000) { report.push({ type: m.type, id: m.id, action: 'skipped', detail: 'time budget' }); continue; }
+    if (Date.now() - started > 9000) { report.push({ type: m.type, id: m.id, action: 'skipped', detail: 'time budget' }); continue; }
     const existing = await getDraft(m.type, m.id);
     // Events locked before their close date are waiting on a human: only draft after the closing time.
     if (m.status === 'locked' && new Date(m.closesAt).getTime() > Date.now()) { report.push({ type: m.type, id: m.id, action: 'skipped', detail: 'locked early, resolver handles it' }); continue; }
@@ -76,7 +76,7 @@ async function scoreSettled(m: MarketView, index: string[]): Promise<boolean> {
 export const refreshCron: Handler = async ({ req, res }) => {
   if (!hasValidSecret(req)) return sendError(res, 401, 'Unauthorized');
   const started = Date.now();
-  const left = () => 24000 - (Date.now() - started);
+  const left = () => 21000 - (Date.now() - started);
   const all = await listAllMarkets(100);
   const open = all.filter((m) => m.status === 'open');
   const out = { markets: all.length, open: open.length, scored: 0, snapshots: 0, insights: 0, insightErrors: [] as string[] };

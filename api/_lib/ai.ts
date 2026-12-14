@@ -35,7 +35,7 @@ export async function aiJson<T>(system: string, user: string, validate: (raw: un
         response_format: { type: 'json_object' },
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
       }),
-      signal: AbortSignal.timeout(25000),
+      signal: AbortSignal.timeout(14000),
     });
     if (!r.ok) return { ok: false, reason: `AI provider returned ${r.status}` };
     const body = (await r.json()) as { choices?: { message?: { content?: string } }[] };
