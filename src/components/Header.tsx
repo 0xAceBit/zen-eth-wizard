@@ -10,6 +10,7 @@ const NAV = [
   { to: '/markets', label: 'Markets', match: (p: string) => p.startsWith('/markets') },
   { to: '/events', label: 'Events', match: (p: string) => p.startsWith('/events') },
   { to: '/intelligence', label: 'Intelligence', match: (p: string) => p === '/intelligence' || p === '/scorecard' },
+  { to: '/developers', label: 'API', match: (p: string) => p === '/developers' },
   { to: '/create', label: 'Create', match: (p: string) => p === '/create' || p === '/create-event' },
   { to: '/portfolio', label: 'Portfolio', match: (p: string) => p === '/portfolio' },
 ];
