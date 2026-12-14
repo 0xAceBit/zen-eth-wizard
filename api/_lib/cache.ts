@@ -1,8 +1,21 @@
 // Small cache and rate-limit layer. Uses Upstash Redis over its REST API when configured
 // (UPSTASH_REDIS_REST_URL / _TOKEN, or the KV_REST_API_* names the Vercel integration adds),
 // and falls back to per-instance memory so the API still works without it.
-const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '';
-const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '';
+// The Vercel integration lets you set a custom prefix (for example STORAGE_KV_REST_API_URL), so the names are matched by suffix.
+function findRedisEnv(): { url: string; token: string } {
+  const env = process.env;
+  const direct = { url: env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL || '', token: env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN || '' };
+  if (direct.url && direct.token) return direct;
+  for (const key of Object.keys(env)) {
+    const m = key.match(/^(.*?)(UPSTASH_REDIS_REST_URL|KV_REST_API_URL)$/);
+    if (!m || !env[key]) continue;
+    const prefix = m[1];
+    const token = env[`${prefix}UPSTASH_REDIS_REST_TOKEN`] || env[`${prefix}KV_REST_API_TOKEN`] || '';
+    if (token) return { url: env[key] as string, token };
+  }
+  return { url: '', token: '' };
+}
+const { url: REDIS_URL, token: REDIS_TOKEN } = findRedisEnv();
 
 export const hasRedis = Boolean(REDIS_URL && REDIS_TOKEN);
 

@@ -17,6 +17,9 @@ export const statusHandler: Handler = async ({ req, res }) => {
   const env = {
     AI_BASE_URL: set('AI_BASE_URL'), AI_API_KEY: set('AI_API_KEY'), AI_MODEL: set('AI_MODEL'),
     CRON_SECRET: true, AGENT_PRIVATE_KEY_present: set('AGENT_PRIVATE_KEY'), AGENT_PRIVATE_KEY_valid_format: agentKeyValid(),
+    vercelEnv: process.env.VERCEL_ENV ?? 'local',
+    // Names only, never values: helps spot a typo or a variable that isn't enabled for this environment.
+    envNamesSeen: Object.keys(process.env).filter((k) => /REDIS|KV_|UPSTASH|OPENAI|ANTHROPIC|OPENROUTER|GROQ|GEMINI|LLM|^AI_|MODEL|API_KEY/i.test(k)).sort(),
     redisConfigured: hasRedis, VITE_MARKETS_ADDRESS: set('VITE_MARKETS_ADDRESS'), VITE_EVENTS_ADDRESS: set('VITE_EVENTS_ADDRESS'),
     siteUrl: SITE_URL || null,
   };
