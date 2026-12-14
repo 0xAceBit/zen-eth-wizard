@@ -8,6 +8,7 @@ import { showToast } from '../components/Toaster';
 import FaucetButton from '../components/FaucetButton';
 import ErrorBoundary from '../components/ErrorBoundary';
 import OddsPanel from '../components/OddsPanel';
+import PoolCharts from '../components/PoolCharts';
 import { addressUrl, txUrl } from '../config/network';
 import { EVENTS_ADDRESS, MIN_EVENT_STAKE } from '../config/events';
 import { categoryName, eventStatus, readEventsContract, statusLabel, useEvent, writeEventsContract } from '../lib/events';
@@ -138,6 +139,8 @@ export default function EventDetail() {
         <ErrorBoundary label="The odds panel">
           <OddsPanel labels={event.options} pools={event.pools} selected={option} stake={parseFloat(amount) || 0} open={canStake} />
         </ErrorBoundary>
+
+        <ErrorBoundary label="The history chart"><PoolCharts type="event" id={event.id} /></ErrorBoundary>
 
         <div className="card p-6 mt-4">
           <h3 className="font-semibold mb-2 flex items-center gap-2"><Info size={16} className="text-primary" /> Resolution rules</h3>

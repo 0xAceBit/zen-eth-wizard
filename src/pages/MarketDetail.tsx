@@ -11,6 +11,7 @@ import { outcomeLabel, readContract, useOnchainMarket, writeContract } from '../
 import { useWallet } from '../contexts/WalletContext';
 import ErrorBoundary from '../components/ErrorBoundary';
 import OddsPanel from '../components/OddsPanel';
+import PoolCharts from '../components/PoolCharts';
 import { friendlyError, getAuthorizedSigner, getProvider, getReadProvider } from '../lib/wallet';
 import { ESCROW_ADDRESS, ESCROW_IS_PLACEHOLDER } from '../config/markets';
 import { txUrl, addressUrl } from '../config/network';
@@ -206,6 +207,10 @@ export default function MarketDetail() {
             open={onchain ? !onchain.settled && Date.now() < onchain.expiresAt : Date.now() < market.expiresAt}
           />
         </ErrorBoundary>
+
+        {onchain && (
+          <ErrorBoundary label="The history chart"><PoolCharts type="price" id={onchain.onchainId} /></ErrorBoundary>
+        )}
 
         {onchain && (
           <div className="card p-6 mt-4">

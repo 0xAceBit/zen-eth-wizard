@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Toaster, { showToast } from './components/Toaster';
@@ -5,6 +6,7 @@ import WalletPicker from './components/WalletPicker';
 import SiteFooter from './components/SiteFooter';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
+const Developers = lazy(() => import('./pages/Developers'));
 import Landing from './pages/Landing';
 import Markets from './pages/Markets';
 import MarketDetail from './pages/MarketDetail';
@@ -33,6 +35,7 @@ export default function App() {
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/developers" element={<Suspense fallback={<div className="pt-20 text-center text-textSecondary">Loading…</div>}><Developers /></Suspense>} />
         </Routes>
       </main>
       {pathname !== '/' && <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><SiteFooter /></div>}
