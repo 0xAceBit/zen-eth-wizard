@@ -1,0 +1,26 @@
+name: Novyn background jobs
+
+# Calls the protected cron routes. Needs two repository secrets:
+#   SITE_URL     the production address, for example https://your-site.vercel.app
+#   CRON_SECRET  the same value as the CRON_SECRET environment variable in Vercel
+on:
+  schedule:
+    - cron: '*/15 * * * *'   # agent: draft and propose outcomes for closed markets
+    - cron: '7 * * * *'      # refresh: AI notes, hourly snapshots, scoring
+  workflow_dispatch:
+
+jobs:
+  agent:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/15 * * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run agent
+        run: |
+          curl --fail-with-body -sS -m 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.SITE_URL }}/api/cron/agent"
+  refresh:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '7 * * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run refresh
+        run: |
+          curl --fail-with-body -sS -m 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.SITE_URL }}/api/cron/refresh"
