@@ -9,6 +9,8 @@ import type { Market } from '../data/markets';
 import { MARKETS_ADDRESS, SIDE_DOWN, SIDE_UP } from '../config/contract';
 import { outcomeLabel, readContract, useOnchainMarket, writeContract } from '../lib/markets';
 import { useWallet } from '../contexts/WalletContext';
+import ErrorBoundary from '../components/ErrorBoundary';
+import OddsPanel from '../components/OddsPanel';
 import { friendlyError, getAuthorizedSigner, getProvider, getReadProvider } from '../lib/wallet';
 import { ESCROW_ADDRESS, ESCROW_IS_PLACEHOLDER } from '../config/markets';
 import { txUrl, addressUrl } from '../config/network';
@@ -194,6 +196,16 @@ export default function MarketDetail() {
             {!onchain && ESCROW_IS_PLACEHOLDER && <span className="ml-2 chip" style={{background:'rgba(245,158,11,0.12)', color:'#fbbf24', borderColor:'rgba(245,158,11,0.3)'}}>testnet placeholder</span>}
           </p>
         </div>
+
+        <ErrorBoundary label="The odds panel">
+          <OddsPanel
+            labels={['UP', 'DOWN']}
+            pools={[market.totalUpStake, market.totalDownStake]}
+            selected={side === 'UP' ? 0 : 1}
+            stake={parseFloat(amount) || 0}
+            open={onchain ? !onchain.settled && Date.now() < onchain.expiresAt : Date.now() < market.expiresAt}
+          />
+        </ErrorBoundary>
 
         {onchain && (
           <div className="card p-6 mt-4">
